@@ -1,7 +1,15 @@
 {
   "name": "svg-generator-app",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kaybee77/SVG.git"
+  },
+  "homepage": "https://github.com/kaybee77/SVG#readme",
+  "bugs": {
+    "url": "https://github.com/kaybee77/SVG/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

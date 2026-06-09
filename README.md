@@ -1,8 +1,23 @@
 # SVG Image Generator App
 
-Generate safe, editable SVG artwork from a text prompt. The app uses a Next.js
-App Router UI plus a server-side API route that calls the Vercel AI SDK and
-validates the returned SVG before previewing it in the browser.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-kaybee77%2FSVG-181717?logo=github)](https://github.com/kaybee77/SVG)
+
+Open-source AI app that generates safe, editable SVG artwork from a text prompt.
+It uses a Next.js App Router UI plus a server-side API route that calls the
+Vercel AI SDK and validates the returned SVG before previewing it in the browser.
+
+## Open Source
+
+This project is released under the [MIT License](LICENSE). You are free to use,
+modify, and distribute it.
+
+- **Repository:** https://github.com/kaybee77/SVG
+- **Issues & feature requests:** https://github.com/kaybee77/SVG/issues
+- **Contributing:** fork the repo, create a branch, open a pull request
+
+Bring your own API key. Copy `.env.example` to `.env.local` and never commit
+secrets.
 
 ## Setup
 
@@ -172,3 +187,7 @@ npm run lint
 
 Deploy on Vercel and enable AI Gateway for the project. On Vercel deployments,
 OIDC auth is provided automatically after the project is linked and configured.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
