@@ -1,36 +1,174 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SVG Image Generator App
 
-## Getting Started
+Generate safe, editable SVG artwork from a text prompt. The app uses a Next.js
+App Router UI plus a server-side API route that calls the Vercel AI SDK and
+validates the returned SVG before previewing it in the browser.
 
-First, run the development server:
+## Setup
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Set up AI Gateway authentication. The preferred local setup is Vercel OIDC,
+which lets the app call AI Gateway without storing provider-specific API keys.
+
+1. Install the Vercel CLI if you do not already have it:
+
+```bash
+npm install -g vercel
+```
+
+2. Log in to your Vercel account:
+
+```bash
+vercel login
+```
+
+3. Link this local folder to a Vercel project:
+
+```bash
+vercel link
+```
+
+Follow the prompts in the terminal. You can choose an existing Vercel project or
+create a new one. After linking, Vercel creates a local `.vercel` folder with
+project metadata.
+
+4. Enable AI Gateway for the linked project in the Vercel dashboard:
+
+```text
+Vercel Dashboard -> Your Project -> Settings -> AI Gateway
+```
+
+5. Pull development environment variables into `.env.local`:
+
+```bash
+vercel env pull .env.local
+```
+
+That writes a server-only `VERCEL_OIDC_TOKEN` to `.env.local`. Next.js loads
+`.env.local` automatically when you run the app, and the AI SDK uses that token
+to authenticate server-side requests.
+
+6. If generation later fails because the local token expired, refresh it:
+
+```bash
+vercel env pull .env.local --yes
+```
+
+For non-Vercel environments, set a server-only AI Gateway key instead:
+
+```bash
+AI_GATEWAY_API_KEY=your-key-here
+```
+
+You can optionally override the model:
+
+```bash
+AI_MODEL=google/gemini-2.5-pro
+```
+
+For direct Gemini access (no Gateway), set `GEMINI_API_KEY` in `.env.local`.
+It takes priority over Anthropic, OpenAI, and Gateway when present.
+
+Never use `NEXT_PUBLIC_` for AI secrets. Variables with that prefix are exposed
+to the browser bundle.
+
+## Run The App
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## API Usage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The UI calls the generation route directly, and you can call it from your own
+code while the app is running.
 
-## Learn More
+Endpoint:
 
-To learn more about Next.js, take a look at the following resources:
+```http
+POST /api/generate-svg
+Content-Type: application/json
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Request body:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```json
+{
+  "prompt": "A cute robot watering a plant, flat vector style",
+  "style": "flat-vector",
+  "palette": "pastel",
+  "aspectRatio": "1:1",
+  "detailLevel": "medium"
+}
+```
 
-## Deploy on Vercel
+Successful response:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```json
+{
+  "svg": "<svg ...>...</svg>",
+  "title": "Robot watering a plant",
+  "warnings": []
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Error response:
+
+```json
+{
+  "error": "Could not generate a valid SVG. Try a more specific prompt."
+}
+```
+
+Frontend example:
+
+```ts
+const response = await fetch("/api/generate-svg", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    prompt: "A blue mountain logo in minimal SVG style",
+    style: "minimal",
+    palette: "blue",
+    aspectRatio: "1:1",
+    detailLevel: "low",
+  }),
+});
+
+const result = await response.json();
+```
+
+Manual API test:
+
+```bash
+curl -X POST http://localhost:3000/api/generate-svg \
+  -H "Content-Type: application/json" \
+  -d "{\"prompt\":\"A blue mountain logo in minimal SVG style\",\"style\":\"minimal\",\"palette\":\"blue\",\"aspectRatio\":\"1:1\",\"detailLevel\":\"low\"}"
+```
+
+## Safety Rules
+
+Generated output is checked on the server before the browser receives it. The
+route rejects SVGs containing scripts, event handler attributes, embedded
+foreign objects, external URLs, data URLs, active CSS imports, and raster image
+embeds.
+
+## Scripts
+
+```bash
+npm run dev
+npm run build
+npm run lint
+```
+
+## Deploy
+
+Deploy on Vercel and enable AI Gateway for the project. On Vercel deployments,
+OIDC auth is provided automatically after the project is linked and configured.
