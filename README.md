@@ -1,109 +1,141 @@
-# SVG Image Generator App
+# SVG Image Generator
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![GitHub](https://img.shields.io/badge/GitHub-kaybee77%2FSVG-181717?logo=github)](https://github.com/kaybee77/SVG)
+Open-source AI app that turns text prompts into **safe, editable SVG artwork**. Describe what you want, pick style options, preview the result, and download the markup.
 
-Open-source AI app that generates safe, editable SVG artwork from a text prompt.
-It uses a Next.js App Router UI plus a server-side API route that calls the
-Vercel AI SDK and validates the returned SVG before previewing it in the browser.
+**Repository:** [github.com/kaybee77/SVG](https://github.com/kaybee77/SVG)
 
-## Open Source
+Built with **Next.js 16 App Router**, **React 19**, **TypeScript**, and the **Vercel AI SDK**. Supports direct Gemini, Anthropic, and OpenAI APIs, plus Vercel AI Gateway as a fallback.
 
-This project is released under the [MIT License](LICENSE). You are free to use,
-modify, and distribute it.
+## Tech stack
 
-- **Repository:** https://github.com/kaybee77/SVG
-- **Issues & feature requests:** https://github.com/kaybee77/SVG/issues
-- **Contributing:** fork the repo, create a branch, open a pull request
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI | React 19, TypeScript, Tailwind CSS 4 |
+| AI | Vercel AI SDK (`ai`, `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai`) |
+| Default model | `gemini-2.5-flash` (direct) / `google/gemini-2.5-pro` (Gateway) |
+| Validation | Server-side SVG sanitization in `lib/svg.ts` |
+| Hosting | [Vercel](https://vercel.com) (recommended) |
 
-Bring your own API key. Copy `.env.example` to `.env.local` and never commit
-secrets.
+## Architecture
 
-## Setup
+```mermaid
+flowchart LR
+  subgraph client [Browser]
+    UI[SvgGenerator UI]
+    Preview[SvgPreview]
+  end
+  subgraph next [Next.js]
+    API["/api/generate-svg"]
+    AI[lib/ai.ts]
+    SVG[lib/svg.ts]
+  end
+  subgraph providers [AI providers]
+    Gemini[Google Gemini]
+    Anthropic[Anthropic Claude]
+    OpenAI[OpenAI]
+    Gateway[Vercel AI Gateway]
+  end
+  UI --> API
+  API --> AI
+  AI --> Gemini
+  AI --> Anthropic
+  AI --> OpenAI
+  AI --> Gateway
+  API --> SVG
+  SVG --> Preview
+```
 
-Install dependencies:
+**Request flow:** the UI POSTs a prompt and style options to `/api/generate-svg`. The route resolves an AI provider from environment variables, calls `generateText`, then validates and sanitizes the returned SVG before sending it to the browser. Unsafe markup is rejected on the server.
+
+**Provider priority:** Gemini → Anthropic → OpenAI → Vercel AI Gateway.
+
+## Project structure
+
+```
+app/
+  page.tsx                  Landing page
+  layout.tsx                Root layout and metadata
+  globals.css               Global styles
+  api/generate-svg/
+    route.ts                Prompt-to-SVG API route
+components/
+  svg-generator.tsx         Prompt form and generation controls
+  svg-preview.tsx           Live SVG preview and download
+lib/
+  ai.ts                     Provider and model resolution
+  svg.ts                    SVG extraction, validation, sanitization
+public/                     Static assets
+.env.example                Environment variable template
+```
+
+## Quick start
 
 ```bash
+git clone https://github.com/kaybee77/SVG.git
+cd SVG
 npm install
+cp .env.example .env.local
 ```
 
-Set up AI Gateway authentication. The preferred local setup is Vercel OIDC,
-which lets the app call AI Gateway without storing provider-specific API keys.
-
-1. Install the Vercel CLI if you do not already have it:
-
-```bash
-npm install -g vercel
-```
-
-2. Log in to your Vercel account:
-
-```bash
-vercel login
-```
-
-3. Link this local folder to a Vercel project:
-
-```bash
-vercel link
-```
-
-Follow the prompts in the terminal. You can choose an existing Vercel project or
-create a new one. After linking, Vercel creates a local `.vercel` folder with
-project metadata.
-
-4. Enable AI Gateway for the linked project in the Vercel dashboard:
-
-```text
-Vercel Dashboard -> Your Project -> Settings -> AI Gateway
-```
-
-5. Pull development environment variables into `.env.local`:
-
-```bash
-vercel env pull .env.local
-```
-
-That writes a server-only `VERCEL_OIDC_TOKEN` to `.env.local`. Next.js loads
-`.env.local` automatically when you run the app, and the AI SDK uses that token
-to authenticate server-side requests.
-
-6. If generation later fails because the local token expired, refresh it:
-
-```bash
-vercel env pull .env.local --yes
-```
-
-For non-Vercel environments, set a server-only AI Gateway key instead:
-
-```bash
-AI_GATEWAY_API_KEY=your-key-here
-```
-
-You can optionally override the model:
-
-```bash
-AI_MODEL=google/gemini-2.5-pro
-```
-
-For direct Gemini access (no Gateway), set `GEMINI_API_KEY` in `.env.local`.
-It takes priority over Anthropic, OpenAI, and Gateway when present.
-
-Never use `NEXT_PUBLIC_` for AI secrets. Variables with that prefix are exposed
-to the browser bundle.
-
-## Run The App
+Add your AI API key to `.env.local` (see [Environment variables](#environment-variables)), then:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-## API Usage
+### Scripts
 
-The UI calls the generation route directly, and you can call it from your own
-code while the app is running.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
+
+## Environment variables
+
+Copy [`.env.example`](.env.example) to `.env.local` for local development:
+
+```bash
+cp .env.example .env.local
+```
+
+Never use `NEXT_PUBLIC_` for AI secrets — those values are exposed to the browser bundle.
+
+### Direct provider keys (recommended)
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | One provider required | Google AI Studio API key. Takes highest priority. |
+| `GEMINI_MODEL` | Optional | Gemini model ID (default: `gemini-2.5-pro`; use `gemini-2.5-flash` on the free tier) |
+| `ANTHROPIC_API_KEY` | One provider required | Anthropic API key |
+| `ANTHROPIC_MODEL` | Optional | Claude model ID (default: `claude-opus-4-8`) |
+| `OPENAI_API_KEY` | One provider required | OpenAI API key |
+| `OPENAI_MODEL` | Optional | OpenAI model ID (default: `gpt-4o`) |
+
+### Vercel AI Gateway (alternative)
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VERCEL_OIDC_TOKEN` | Optional | Provisioned by `vercel env pull .env.local` after `vercel link` |
+| `AI_GATEWAY_API_KEY` | Optional | Server-only Gateway key for non-Vercel environments |
+| `AI_MODEL` | Optional | Gateway model string (default: `google/gemini-2.5-pro`) |
+
+Gateway setup:
+
+```bash
+npm install -g vercel
+vercel login
+vercel link
+vercel env pull .env.local
+```
+
+Refresh an expired OIDC token with `vercel env pull .env.local --yes`.
+
+## API reference
 
 Endpoint:
 
@@ -138,7 +170,7 @@ Error response:
 
 ```json
 {
-  "error": "Could not generate a valid SVG. Try a more specific prompt."
+  "error": "Could not generate an SVG."
 }
 ```
 
@@ -168,25 +200,33 @@ curl -X POST http://localhost:3000/api/generate-svg \
   -d "{\"prompt\":\"A blue mountain logo in minimal SVG style\",\"style\":\"minimal\",\"palette\":\"blue\",\"aspectRatio\":\"1:1\",\"detailLevel\":\"low\"}"
 ```
 
-## Safety Rules
+## Design choices
 
-Generated output is checked on the server before the browser receives it. The
-route rejects SVGs containing scripts, event handler attributes, embedded
-foreign objects, external URLs, data URLs, active CSS imports, and raster image
-embeds.
+- **Multi-provider AI routing** — `lib/ai.ts` picks Gemini, Anthropic, OpenAI, or Gateway from env vars so contributors can use whichever API key they already have.
+- **Server-side SVG validation** — generated markup is checked before the browser receives it. Scripts, event handlers, `foreignObject`, external URLs, data URLs, `@import`, and raster embeds are rejected.
+- **Inline `url(#id)` allowed** — gradients, patterns, and filters using internal SVG references pass validation; only external `url(http...)` and `url(data:...)` are blocked.
+- **Prompt controls in the UI** — style, palette, aspect ratio, and detail level are sent to the model to steer output without editing code.
+- **Direct Gemini via Chat API for OpenAI** — OpenAI calls use the Chat API instead of the Responses API to avoid long-lived connection drops during generation.
 
-## Scripts
+## Deployment
 
-```bash
-npm run dev
-npm run build
-npm run lint
-```
+Deploy on [Vercel](https://vercel.com) and set your chosen AI provider keys in the project environment settings.
 
-## Deploy
+| Setting | Value |
+| --- | --- |
+| Install command | `npm ci` |
+| Build command | `npm run build` |
+| Output directory | `.next` (default) |
 
-Deploy on Vercel and enable AI Gateway for the project. On Vercel deployments,
-OIDC auth is provided automatically after the project is linked and configured.
+When the project is linked to Vercel, OIDC auth for AI Gateway is available automatically. For most local setups, a direct `GEMINI_API_KEY` is simpler and avoids Gateway billing requirements.
+
+## Contributing
+
+This project is open source under the [MIT License](LICENSE).
+
+- **Issues & feature requests:** [github.com/kaybee77/SVG/issues](https://github.com/kaybee77/SVG/issues)
+- **Workflow:** fork the repo, create a branch, open a pull request
+- **Secrets:** never commit `.env.local` or API keys
 
 ## License
 
