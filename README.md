@@ -1,20 +1,28 @@
 # SVG Image Generator
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org)
+[![Vercel AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-v6-000?logo=vercel&logoColor=white)](https://sdk.vercel.ai)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+
 Open-source AI app that turns text prompts into **safe, editable SVG artwork**. Describe what you want, pick style options, preview the result, and download the markup.
 
-**Repository:** [github.com/kaybee77/SVG](https://github.com/kaybee77/SVG)
+**Repository:** [github.com/kaybee77/SVG](https://github.com/kaybee77/SVG) · **License:** [MIT](LICENSE)
 
-Built with **Next.js 16 App Router**, **React 19**, **TypeScript**, and the **Vercel AI SDK**. Supports direct Gemini, Anthropic, and OpenAI APIs, plus Vercel AI Gateway as a fallback.
+Built with **Next.js 16 App Router**, **React 19**, **TypeScript**, **Tailwind CSS 4**, and the **Vercel AI SDK v6**. Supports direct **Gemini**, **Anthropic Claude**, and **OpenAI** APIs, plus **Vercel AI Gateway** as a fallback.
 
 ## Tech stack
 
 | Layer | Technology |
 | --- | --- |
-| Framework | Next.js 16 (App Router, Turbopack) |
-| UI | React 19, TypeScript, Tailwind CSS 4 |
-| AI | Vercel AI SDK (`ai`, `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai`) |
-| Default model | `gemini-2.5-flash` (direct) / `google/gemini-2.5-pro` (Gateway) |
-| Validation | Server-side SVG sanitization in `lib/svg.ts` |
+| Framework | Next.js 16.2 (App Router, Turbopack) |
+| Language | TypeScript 5 |
+| UI | React 19, Tailwind CSS 4, Geist font |
+| AI SDK | `ai` v6 · `@ai-sdk/google` · `@ai-sdk/anthropic` · `@ai-sdk/openai` |
+| Default models | `gemini-2.5-flash` (direct Gemini) · `claude-opus-4-8` (Anthropic) · `gpt-4o` (OpenAI) · `google/gemini-2.5-pro` (Gateway) |
+| API route | `POST /api/generate-svg` |
+| Security | Server-side SVG extraction, validation, and sanitization (`lib/svg.ts`) |
+| Provider routing | Env-based priority in `lib/ai.ts` — Gemini → Anthropic → OpenAI → Gateway |
 | Hosting | [Vercel](https://vercel.com) (recommended) |
 
 ## Architecture
@@ -110,7 +118,7 @@ Never use `NEXT_PUBLIC_` for AI secrets — those values are exposed to the brow
 | Variable | Required | Description |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | One provider required | Google AI Studio API key. Takes highest priority. |
-| `GEMINI_MODEL` | Optional | Gemini model ID (default: `gemini-2.5-pro`; use `gemini-2.5-flash` on the free tier) |
+| `GEMINI_MODEL` | Optional | Gemini model ID (default: `gemini-2.5-flash`; use `gemini-2.5-pro` with billing enabled) |
 | `ANTHROPIC_API_KEY` | One provider required | Anthropic API key |
 | `ANTHROPIC_MODEL` | Optional | Claude model ID (default: `claude-opus-4-8`) |
 | `OPENAI_API_KEY` | One provider required | OpenAI API key |
@@ -206,7 +214,8 @@ curl -X POST http://localhost:3000/api/generate-svg \
 - **Server-side SVG validation** — generated markup is checked before the browser receives it. Scripts, event handlers, `foreignObject`, external URLs, data URLs, `@import`, and raster embeds are rejected.
 - **Inline `url(#id)` allowed** — gradients, patterns, and filters using internal SVG references pass validation; only external `url(http...)` and `url(data:...)` are blocked.
 - **Prompt controls in the UI** — style, palette, aspect ratio, and detail level are sent to the model to steer output without editing code.
-- **Direct Gemini via Chat API for OpenAI** — OpenAI calls use the Chat API instead of the Responses API to avoid long-lived connection drops during generation.
+- **OpenAI Chat API** — OpenAI calls use the Chat API instead of the Responses API to avoid long-lived connection drops during generation.
+- **Gemini-first defaults** — `gemini-2.5-flash` is the recommended direct model for local development and the free tier.
 
 ## Deployment
 

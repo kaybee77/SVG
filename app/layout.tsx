@@ -14,7 +14,16 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "SVG Image Generator",
-  description: "Generate safe, editable SVG artwork from text prompts.",
+  description:
+    "Open-source AI app that generates safe, editable SVG artwork from text prompts. Next.js 16, Vercel AI SDK, multi-provider support.",
+  keywords: [
+    "SVG",
+    "AI",
+    "Gemini",
+    "Next.js",
+    "vector graphics",
+    "open source",
+  ],
 };
 
 export default function RootLayout({

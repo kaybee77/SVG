@@ -1,6 +1,17 @@
 {
   "name": "svg-generator-app",
   "version": "0.1.0",
+  "description": "Open-source AI prompt-to-SVG generator — Next.js 16, Vercel AI SDK, Gemini/Anthropic/OpenAI, MIT licensed.",
+  "keywords": [
+    "svg",
+    "ai",
+    "gemini",
+    "nextjs",
+    "vercel-ai-sdk",
+    "open-source",
+    "typescript",
+    "react"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

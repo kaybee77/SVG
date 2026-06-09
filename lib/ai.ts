@@ -4,7 +4,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 
 const DEFAULT_GATEWAY_MODEL = "google/gemini-2.5-pro";
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-pro";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 const DEFAULT_ANTHROPIC_MODEL = "claude-opus-4-8";
 const DEFAULT_OPENAI_MODEL = "gpt-4o";
 
