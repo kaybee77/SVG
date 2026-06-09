@@ -7,7 +7,7 @@
 
 Open-source AI app that turns text prompts into **safe, editable SVG artwork**. Describe what you want, pick style options, preview the result, and download the markup.
 
-**Repository:** [github.com/kaybee77/SVG](https://github.com/kaybee77/SVG) · **License:** [MIT](LICENSE)
+**Repository:** [github.com/kaybee77/SVG](https://github.com/kaybee77/SVG) · **Website:** [www.kwameaieng.com](https://www.kwameaieng.com) · **License:** [MIT](LICENSE)
 
 Built with **Next.js 16 App Router**, **React 19**, **TypeScript**, **Tailwind CSS 4**, and the **Vercel AI SDK v6**. Supports direct **Gemini**, **Anthropic Claude**, and **OpenAI** APIs, plus **Vercel AI Gateway** as a fallback.
 
